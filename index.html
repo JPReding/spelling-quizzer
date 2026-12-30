@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3rd Grade Spelling Quizzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">🐝</span>
+        <div>
+          <h1>Spelling Bee Quizzer</h1>
+          <p class="subtitle">3rd Grade Practice • Lists 1–66</p>
+        </div>
+      </div>
+      <div class="stats-bar" id="statsBar" style="display: none;">
+        <div class="stat-pill">⭐ <span id="starsCount">0</span></div>
+        <div class="stat-pill">🔥 <span id="streakCount">0</span></div>
+        <button class="btn btn-small btn-outline" id="backToListsBtn">Change Lists</button>
+      </div>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <main id="setupView" class="card setup-card">
+      <div class="setup-header">
+        <h2>Choose Your Spelling Lists</h2>
+        <p>Pick one list or several lists to practice together!</p>
+      </div>
+
+      <div class="quick-actions">
+        <button class="btn btn-small btn-secondary" id="selectAllBtn">Select All</button>
+        <button class="btn btn-small btn-outline" id="clearAllBtn">Clear</button>
+        <button class="btn btn-small btn-outline" data-range="1-10">Lists 1–10</button>
+        <button class="btn btn-small btn-outline" data-range="11-20">Lists 11–20</button>
+        <button class="btn btn-small btn-outline" data-range="21-30">Lists 21–30</button>
+        <button class="btn btn-small btn-outline" data-range="31-45">Lists 31–45</button>
+        <button class="btn btn-small btn-outline" data-range="46-66">Lists 46–66</button>
+      </div>
+
+      <div class="lists-grid" id="listsGrid"></div>
+
+      <div class="options-row">
+        <label class="toggle-option">
+          <input type="checkbox" id="shuffleToggle" checked />
+          <span>Shuffle words</span>
+        </label>
+        <label class="toggle-option">
+          <input type="checkbox" id="slowToggle" />
+          <span>Speak slowly</span>
+        </label>
+        <label class="toggle-option">
+          <input type="checkbox" id="autoSpeakToggle" checked />
+          <span>Auto-pronounce each word</span>
+        </label>
+      </div>
+
+      <div class="start-footer">
+        <div class="selected-summary" id="selectedSummary">0 lists selected (0 words)</div>
+        <button class="btn btn-primary btn-large" id="startQuizBtn" disabled>
+          Start Spelling Quiz! 🚀
+        </button>
+      </div>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <main id="quizView" class="card quiz-card" style="display: none;">
+      <div class="progress-wrapper">
+        <div class="progress-text">
+          <span>Word <span id="currentIndex">1</span> of <span id="totalWords">10</span></span>
+          <span class="list-badge" id="currentListBadge">List 1</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="audio-controls">
+        <button class="btn btn-speak" id="speakWordBtn">
+          <span class="icon">🔊</span> Hear Word
+        </button>
+        <button class="btn btn-sentence" id="speakSentenceBtn">
+          <span class="icon">💬</span> Hear Sentence
+        </button>
+      </div>
+
+      <div class="hint-badge" id="posHintBadge" style="display: none;"></div>
+      <div class="sentence-preview" id="sentencePreview" style="display: none;"></div>
+
+      <div class="input-section">
+        <input
+          type="text"
+          id="spellingInput"
+          class="spelling-input"
+          placeholder="Type the spelling here..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <div class="input-actions">
+          <button class="btn btn-mic" id="micBtn" title="Spell out loud (if supported)">
+            🎤 <span id="micBtnText">Speak</span>
+          </button>
+          <button class="btn btn-outline" id="clearWordBtn" title="Clear and start this word over">
+            ↺ Start Over
+          </button>
+          <button class="btn btn-primary btn-check" id="checkBtn">
+            Check Spelling ✓
+          </button>
+        </div>
+
+        <div class="letter-pad-wrapper">
+          <button type="button" class="btn btn-small btn-outline letter-pad-toggle" id="togglePadBtn">
+            🔤 Hide A–Z Letter Pad
+          </button>
+          <div class="letter-pad" id="letterPad"></div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox" style="display: none;">
+        <div class="feedback-message" id="feedbackMessage"></div>
+        <div class="feedback-hint" id="feedbackHint"></div>
+        <div class="feedback-actions" id="feedbackActions"></div>
+      </div>
+    </main>
+
+    <!-- SUMMARY VIEW -->
+    <main id="summaryView" class="card summary-card" style="display: none;">
+      <div class="summary-hero">
+        <div class="trophy">🏆</div>
+        <h2>Great Job!</h2>
+        <p id="summarySubtitle">You finished your spelling practice!</p>
+      </div>
+
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <div class="stat-num" id="finalCorrect">0</div>
+          <div class="stat-label">First-Try Stars</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-num" id="finalTotal">0</div>
+          <div class="stat-label">Total Words</div>
+        </div>
+        <div class="summary-stat">
+          <div class="stat-num" id="finalBestStreak">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="missed-section" id="missedSection" style="display: none;">
+        <h3>Words to Practice Again:</h3>
+        <div class="missed-chips" id="missedChips"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button class="btn btn-secondary" id="practiceMissedBtn" style="display: none;">
+          Practice Missed Words 🔁
+        </button>
+        <button class="btn btn-primary" id="playAgainBtn">
+          Choose New Lists 📚
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script src="sentences.js"></script>
+  <script src="lists.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
