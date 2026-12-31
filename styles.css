@@ -26,6 +26,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   padding: 20px;
+  overflow-x: hidden;
 }
 
 .app-container {
@@ -353,20 +354,23 @@ body {
 
 .input-actions {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: center;
+  width: 100%;
 }
 
 .btn-mic {
   background: #f1f5f9;
   color: var(--text);
   border: 2px solid var(--border);
-  min-width: 140px;
+  min-width: 120px;
   white-space: nowrap;
 }
 
 .input-actions .btn {
   white-space: nowrap;
+  flex: 1 1 auto;
 }
 
 .letter-pad-wrapper {
@@ -422,9 +426,58 @@ body {
   grid-column: span 2;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .logo h1 {
+    font-size: 1.35rem;
+  }
+
+  .audio-controls {
+    gap: 8px;
+  }
+
+  .btn-speak,
+  .btn-sentence {
+    flex: 1 1 140px;
+    padding: 12px 14px;
+    font-size: 0.98rem;
+  }
+
+  .spelling-input {
+    font-size: 1.45rem;
+    padding: 12px;
+  }
+
+  .input-actions .btn {
+    padding: 11px 12px;
+    font-size: 0.92rem;
+  }
+
+  .btn-mic {
+    min-width: 0;
+  }
+
   .letter-pad {
     grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .pad-key {
+    padding: 10px 2px;
+    font-size: 1.05rem;
+  }
+
+  .summary-stats {
+    grid-template-columns: 1fr;
   }
 }
 
