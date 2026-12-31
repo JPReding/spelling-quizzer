@@ -258,7 +258,7 @@ function loadCurrentWord() {
   spellingInput.disabled = false;
   checkBtn.disabled = false;
   feedbackBox.style.display = "none";
-  spellingInput.focus();
+  focusInputIfAllowed();
 
   if (autoSpeakToggle.checked) {
     speechSequenceTimer = setTimeout(() => {
@@ -271,7 +271,7 @@ function loadCurrentWord() {
 speakWordBtn.addEventListener("click", () => {
   const item = state.quizWords[state.currentIndex];
   speakText(item.word, slowToggle.checked, speakWordBtn);
-  spellingInput.focus();
+  focusInputIfAllowed();
 });
 
 speakSentenceBtn.addEventListener("click", () => {
@@ -281,7 +281,7 @@ speakSentenceBtn.addEventListener("click", () => {
   const blanked = item.sentence.replace(new RegExp(`\\b${escapeRegExp(item.word)}\\b`, "gi"), "_____");
   sentencePreview.textContent = `"${blanked}"`;
   sentencePreview.style.display = "block";
-  spellingInput.focus();
+  focusInputIfAllowed();
 });
 
 function escapeRegExp(str) {
@@ -296,7 +296,7 @@ function checkSpelling() {
   const item = state.quizWords[state.currentIndex];
   const rawInput = spellingInput.value.trim();
   if (!rawInput) {
-    spellingInput.focus();
+    focusInputIfAllowed();
     return;
   }
 
@@ -407,7 +407,7 @@ function handleIncorrect(item, userAnswer) {
   speakText("Almost! Try again.");
   // Clear the input box so he can immediately start typing or speaking his next try
   spellingInput.value = "";
-  spellingInput.focus();
+  focusInputIfAllowed();
 }
 
 function advanceWord() {
@@ -455,7 +455,7 @@ document.getElementById("clearWordBtn").addEventListener("click", () => {
   }
   spellingInput.value = "";
   feedbackBox.style.display = "none";
-  spellingInput.focus();
+  focusInputIfAllowed();
 });
 spellingInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !checkBtn.disabled) {
@@ -591,7 +591,7 @@ if (!SpeechRecognition) {
     state.isRecognizing = false;
     micBtn.classList.remove("listening");
     micBtnText.textContent = "Speak";
-    spellingInput.focus();
+    focusInputIfAllowed();
   };
 
   recognition.onerror = (event) => {
@@ -617,6 +617,28 @@ if (!SpeechRecognition) {
 
 initListsGrid();
 
+// Helper to avoid popping up the iOS/iPadOS software keyboard when the on-screen A-Z Letter Pad is visible
+function isPadVisible() {
+  const pad = document.getElementById("letterPad");
+  return pad && pad.style.display !== "none";
+}
+
+function updateInputModeForPad() {
+  if (isPadVisible()) {
+    spellingInput.setAttribute("readonly", "true");
+    spellingInput.setAttribute("inputmode", "none");
+  } else {
+    spellingInput.removeAttribute("readonly");
+    spellingInput.removeAttribute("inputmode");
+  }
+}
+
+function focusInputIfAllowed() {
+  if (!isPadVisible()) {
+    spellingInput.focus();
+  }
+}
+
 // Alphabetical A-Z On-Screen Letter Pad
 const letterPad = document.getElementById("letterPad");
 const togglePadBtn = document.getElementById("togglePadBtn");
@@ -632,7 +654,7 @@ function initLetterPad() {
     btn.addEventListener("click", () => {
       if (spellingInput.disabled) return;
       spellingInput.value += ch;
-      spellingInput.focus();
+      focusInputIfAllowed();
     });
     letterPad.appendChild(btn);
   });
@@ -656,7 +678,7 @@ function initLetterPad() {
       } else {
         spellingInput.value += ex.value;
       }
-      spellingInput.focus();
+      focusInputIfAllowed();
     });
     letterPad.appendChild(btn);
   });
@@ -666,9 +688,35 @@ function initLetterPad() {
       const isHidden = letterPad.style.display === "none";
       letterPad.style.display = isHidden ? "grid" : "none";
       togglePadBtn.textContent = isHidden ? "🔤 Hide A–Z Letter Pad" : "🔤 Show A–Z Letter Pad";
-      spellingInput.focus();
+      updateInputModeForPad();
+      if (!isHidden) {
+        spellingInput.focus();
+      } else {
+        spellingInput.blur();
+      }
     });
   }
+
+  // Keep physical keyboard typing working on desktop even while the pad sets readonly on touch devices
+  window.addEventListener("keydown", (e) => {
+    if (quizView.style.display === "none" || spellingInput.disabled || !isPadVisible()) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Enter") {
+      if (!checkBtn.disabled) checkSpelling();
+      return;
+    }
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      spellingInput.value = spellingInput.value.slice(0, -1);
+      return;
+    }
+    if (e.key.length === 1 && /^[a-zA-Z0-9'. ]$/.test(e.key)) {
+      e.preventDefault();
+      spellingInput.value += e.key;
+    }
+  });
+
+  updateInputModeForPad();
 }
 
 initLetterPad();
